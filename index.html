@@ -3,309 +3,357 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#2b2470">
+<meta name="theme-color" content="#0a0b10" id="tc">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="おやすみ">
 <title>おやすみ逆算時計</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday, calm night
-   IDEA a sleep diary (睡眠日誌) plus a bedside clock: tonight drawn as one band from evening to morning
-   PICTURE tonight's ribbon: phone-down, in bed, starry sleep, dawn light, wake sun, a "now" line
-   COLOUR night indigo band, white ground, lavender wind-down, sunrise coral accent
-   TYPE M PLUS Rounded 1c + Zen Kaku Gothic New
-   LAYOUT laptop: title+result left, alarm button right, ribbon full width, 4 controls in a row; phone: title, result, ribbon, button, controls */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#13112a);--ink:light-dark(#1b1838,#ecebf7);--mute:light-dark(#5d5a78,#aaa7c8);--line:light-dark(#d9d6ea,#34305c);--panel:light-dark(#f5f3fc,#1a1739);--tint:light-dark(#e6e2fa,#2a2556);--bar:light-dark(#2b2470,#9187f2);--warn:light-dark(#b23d1f,#ff9b80);--band:light-dark(#2b2470,#1c1850);--coral:#ff7a59}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+/* VOICE everyday, quiet night tool
+   IDEA a native-feeling iPhone bedside app: large thin numerals, grouped settings, tab bar
+   PICTURE the big bedtime numeral and tonight's schedule as a vertical timeline (moon line = sleep, dawn line = light)
+   COLOUR near-black ground, cool grey cards, moon blue for sleep, dawn peach for waking
+   TYPE system font (SF / Hiragino on iPhone), thin weights for numerals
+   LAYOUT one 460px column; phone: large title, hero card with button, timeline, settings list, fixed tab bar */
+:root{color-scheme:dark;--bg:#0a0b10;--s1:#15171f;--s2:#20232e;--line:#272b37;--ink:#eef0f6;--mute:#8f95a7;--dim:#5c6172;--moon:#9fb0ff;--dawn:#ffa580}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow-x:clip}
-.band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.in{max-width:1180px;margin:0 auto}
-button{font:inherit;cursor:pointer}
-.hero{background:var(--band);color:#f3f1ff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(24px,4vw,44px))}
-.hg{display:grid;gap:18px 40px;grid-template-areas:"head" "fig" "act"}
-@media(min-width:760px){.hg{grid-template-columns:minmax(0,1fr) 300px;grid-template-areas:"head act" "fig fig"}}
-.head{grid-area:head}.act{grid-area:act}.figw{grid-area:fig}
-h1{font:800 clamp(20px,2.6vw,26px)/1.2 "M PLUS Rounded 1c",sans-serif;margin:0 0 12px;color:#cdc6ff}
-.big{font:800 clamp(34px,5.4vw,52px)/1.1 "M PLUS Rounded 1c",sans-serif;margin:0;letter-spacing:-.01em}
-.sub{font-size:17px;margin:12px 0 0;color:#d9d4ff}
-.sub.warn{color:#ffb7a3}
-.rec{background:rgba(255,122,89,.16);border:1.5px solid var(--coral);border-radius:14px;padding:12px 14px;margin:0 0 16px}
-.rec p{margin:0 0 10px}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Segoe UI","Yu Gothic UI","Noto Sans JP",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--moon);outline-offset:2px}
+.app{max-width:460px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 22px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 100px) max(16px,env(safe-area-inset-left,0px))}
+.date{color:var(--mute);font-size:14px;margin:0;font-weight:600}
+h1{font-size:34px;line-height:1.15;font-weight:700;margin:2px 0 16px}
+.card{background:var(--s1);border-radius:22px;padding:20px;margin-bottom:14px}
+.ct{font-size:14px;color:var(--mute);margin:0 0 14px;font-weight:600}
+.gh{font-size:14px;color:var(--mute);font-weight:600;margin:24px 4px 8px}
+.gh small{display:block;font-weight:400;font-size:13px;color:var(--dim)}
+.hero .lbl{font-size:15px;color:var(--mute);margin:0}
+.hero .tm{font-size:88px;line-height:1;font-weight:200;letter-spacing:-.035em;font-variant-numeric:tabular-nums;margin:4px 0 10px}
+.st{font-size:15px;margin:0 0 20px;white-space:pre-line;line-height:1.55}
+.st.warn{color:var(--dawn)}
+.cta{display:block;width:100%;border:0;border-radius:16px;background:var(--ink);color:#0a0b10;font-size:18px;font-weight:700;min-height:56px;letter-spacing:.04em}
+.cta:active{opacity:.75}
+.cap{font-size:13px;color:var(--mute);text-align:center;margin:10px 0 0}
+.rec{border:1px solid var(--dawn)}
+.rec p{margin:0 0 12px;font-size:15px}
 .rb{display:flex;flex-wrap:wrap;gap:8px}
-.go{display:block;width:100%;border:0;border-radius:18px;background:#f3f1ff;color:#2b2470;font:800 26px/1.2 "M PLUS Rounded 1c",sans-serif;padding:16px 20px;text-align:left}
-.go small{display:block;font:500 14px/1.45 "Zen Kaku Gothic New",sans-serif;color:#4b438f;margin-top:4px}
-.go:hover{background:#fff}
-.go:active{transform:translateY(1px)}
-.go:focus-visible,.ghost:focus-visible,.pri:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
-.ghost{border:1.5px solid rgba(243,241,255,.55);background:transparent;color:#f3f1ff;border-radius:12px;min-height:44px;padding:8px 14px;font-size:15px}
-.ghost:hover{background:rgba(255,255,255,.1)}
-.act .ghost{width:100%;margin-top:12px}
-.chk{display:flex;gap:10px;align-items:center;font-size:15px;margin-top:12px;line-height:1.4}
-.chk input{width:22px;height:22px;accent-color:var(--coral);flex:none}
-.note{font-size:14px;color:#cbc5f3;margin:10px 0 0;line-height:1.55}
-.fig{position:relative;height:156px}
-.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.fig text{font:500 14px "Zen Kaku Gothic New",sans-serif;fill:#f3f1ff;paint-order:stroke;stroke:var(--band);stroke-width:4px;stroke-linejoin:round}
-.fig text.b{font-weight:700}
-.fig text.t{font-size:13px;fill:#c4bdf5}
-.ctlb{padding-block:20px;border-bottom:1px solid var(--line)}
-.ctl{display:grid;gap:14px 20px;grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(min-width:900px){.ctl{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.f label{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:15px;margin-bottom:6px}
-.f .val{font:800 16px "M PLUS Rounded 1c",sans-serif;color:var(--bar);white-space:nowrap}
-.f input[type=time],.f input[type=date],.f select{width:100%;font:inherit;font-size:16px;min-height:46px;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
-input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:46px;background:transparent;margin:0}
-input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--tint)}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--bar);margin-top:-10px;border:3px solid var(--bg)}
-input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--tint)}
-input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--bar);border:3px solid var(--bg)}
-h2{font:800 clamp(24px,3vw,32px)/1.2 "M PLUS Rounded 1c",sans-serif;margin:0 0 6px}
-.lead{color:var(--mute);margin:0 0 18px;max-width:64ch}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-bottom:14px}
-.stat{background:var(--panel);border-radius:14px;padding:12px 14px}
-.stat span{display:block;font-size:14px;color:var(--mute)}
-.stat b{font:800 clamp(22px,3vw,28px)/1.25 "M PLUS Rounded 1c",sans-serif;white-space:nowrap}
-.hint{margin:0 0 14px;font-weight:700;max-width:64ch}
-.dy{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content minmax(36px,max-content);column-gap:12px;align-items:center}
-.dy>*{min-height:32px;display:flex;align-items:center}
-.dl{font-size:14px;white-space:nowrap;color:var(--mute);font-variant-numeric:tabular-nums}
-.tr{position:relative;height:32px}
-.tr i{position:absolute;top:50%;height:14px;transform:translateY(-50%);border-radius:7px}
-.tr .mn{top:0;height:100%;width:1px;transform:none;border-radius:0;background:var(--line)}
-.tr .tg{background:var(--tint)}
-.tr .sb{background:var(--bar)}
-.tr .sb.live{background:repeating-linear-gradient(45deg,var(--bar) 0 6px,#a99cf0 6px 12px)}
-.tr.empty::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1.5px dashed var(--line)}
-.dv{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;justify-content:flex-end}
-.dx{border:0;background:none;color:var(--mute);font-size:18px;min-width:36px;height:32px;border-radius:8px}
-.dx.sure{color:#fff;background:var(--warn);font-size:13px;padding:0 8px}
-.ax{position:relative;height:22px}
-.ax span{position:absolute;transform:translateX(-50%);font-size:13px;color:var(--mute);white-space:nowrap}
-@media(max-width:520px){.ax .o{display:none}.dy{column-gap:8px}}
-.man{margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
-.man summary{cursor:pointer;font-weight:700;min-height:32px}
-.man form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));align-items:end;margin-top:12px}
-.pri{border:0;border-radius:12px;background:var(--bar);color:var(--bg);font-weight:700;min-height:46px;padding:8px 18px}
-.msg{margin:8px 0 0;font-size:14px;color:var(--mute)}
-.tipsb{background:var(--panel)}
-.tips{display:grid;gap:24px 48px}
-@media(min-width:760px){.tips{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.tips h3{font:800 20px/1.3 "M PLUS Rounded 1c",sans-serif;margin:0 0 10px}
-.tips ol{margin:0;padding-left:1.3em}
-.tips li{margin-bottom:12px}
-.tips li b{display:block}
-.foot{padding-block:18px 36px;color:var(--mute);font-size:14px}
-.foot p{margin:0 0 6px;max-width:64ch}
-#ov{position:fixed;inset:0;z-index:50;background:#000;color:#5b5290;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:max(24px,env(safe-area-inset-top,0px)) 20px max(96px,env(safe-area-inset-bottom,0px));transition:background-color 1s linear}
-#ov .clk{font:800 clamp(64px,22vw,180px)/1 "M PLUS Rounded 1c",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-#ov .lft{font-size:17px;margin:14px 0 0}
-#ov .lk{font-size:14px;margin:26px auto 0;max-width:30em;line-height:1.6}
-#ov .bot{position:absolute;bottom:max(20px,env(safe-area-inset-bottom,0px));left:0;right:0;display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
-#ov .dim{border:1px solid #2c2750;background:none;color:#6c64a3;border-radius:12px;min-height:44px;padding:8px 16px;font-size:15px}
-#ov.ring{animation:fl 1s steps(1) infinite;color:#1b1838}
-@keyframes fl{0%{background:#fff}50%{background:#ff7a59}}
-@media(prefers-reduced-motion:reduce){#ov.ring{animation:none;background:#ff7a59}}
-#ov .rt{font:800 26px "M PLUS Rounded 1c",sans-serif;margin:10px 0 0}
-.hold{margin-top:34px;width:min(320px,82vw);min-height:76px;border-radius:38px;border:3px solid #1b1838;font:800 22px "M PLUS Rounded 1c",sans-serif;color:#1b1838;background:linear-gradient(90deg,#ffc2ad calc(var(--p,0)*100%),#fff 0);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#ov.morn{background:#fff6ee;color:#1b1838}
-#ov .mt{font:800 clamp(32px,7vw,48px)/1.2 "M PLUS Rounded 1c",sans-serif;margin:0}
-#ov .ms{font-size:20px;font-weight:700;margin:14px 0 0}
-#ov .ms2{margin:6px 0 24px;color:#5d5a78}
-#ov .mc{border:0;border-radius:12px;background:#2b2470;color:#fff;min-height:48px;padding:8px 22px;font-weight:700}
+.pill{border:0;background:var(--s2);border-radius:999px;min-height:40px;padding:6px 16px;font-size:15px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.pill svg{width:12px;height:12px}
+.pill.pri{background:var(--ink);color:#0a0b10;font-weight:700}
+.pill.del{background:none;color:var(--dawn)}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:52px 20px minmax(0,1fr);column-gap:12px;min-height:50px}
+.tl .t{font-size:17px;font-variant-numeric:tabular-nums;text-align:right;line-height:24px}
+.tl .r{position:relative}
+.tl .r::before{content:"";position:absolute;left:50%;top:6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;border:2px solid var(--dim);background:var(--s1);z-index:1}
+.tl .r::after{content:"";position:absolute;left:50%;top:18px;bottom:-6px;width:2px;margin-left:-1px;background:var(--line)}
+.tl li:last-child .r::after{display:none}
+.tl .n{font-size:16px;line-height:24px}
+.tl .n small{display:block;color:var(--mute);font-size:13px;line-height:1.5}
+.tl li.l-sleep .r::after{background:var(--moon);width:4px;margin-left:-2px}
+.tl li.l-dawn .r::after{background:linear-gradient(var(--moon),var(--dawn));width:4px;margin-left:-2px}
+.tl li.asleep .r::before{border-color:var(--moon);background:var(--moon)}
+.tl li.wake .r::before{border-color:var(--dawn);background:var(--dawn)}
+.tl li.wake .t,.tl li.wake .n{color:var(--dawn)}
+.tl li.past .t,.tl li.past .n{color:var(--dim)}
+.tl li.now{min-height:40px}
+.tl li.now .r::before{width:10px;height:10px;margin-left:-5px;top:7px;border:0;background:var(--ink);box-shadow:0 0 0 5px rgba(238,240,246,.14)}
+.tl li.now .t,.tl li.now .n{font-size:14px;color:var(--mute)}
+.grp{background:var(--s1);border-radius:22px;overflow:hidden;margin:0 0 14px;padding:0}
+.row{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:8px 18px;font-size:16px}
+.row+.row::before{content:"";position:absolute;top:0;left:18px;right:0;border-top:1px solid var(--line)}
+.row>span:first-child small{display:block;font-size:13px;color:var(--mute)}
+.row .v{color:var(--mute);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.row .v::after{content:"";width:7px;height:7px;border-right:2px solid var(--dim);border-top:2px solid var(--dim);transform:rotate(45deg)}
+.row select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.row:has(select:focus-visible){outline:2px solid var(--moon);outline-offset:-2px;border-radius:22px}
+.row input[type=time],.row input[type=date]{-webkit-appearance:none;appearance:none;background:var(--s2);border:0;border-radius:10px;padding:6px 12px;font-size:17px;font-variant-numeric:tabular-nums;min-height:38px;color:var(--ink);color-scheme:dark}
+.row input::-webkit-date-and-time-value{text-align:center}
+.stp{display:flex;align-items:center;gap:8px}
+.stp button{width:38px;height:38px;border-radius:50%;border:0;background:var(--s2);font-size:20px;line-height:1;display:grid;place-items:center}
+.stp button:disabled{opacity:.35}
+.stp output{min-width:5.6em;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sw{-webkit-appearance:none;appearance:none;width:51px;height:31px;border-radius:16px;background:var(--s2);position:relative;cursor:pointer;transition:background .2s;flex:none;margin:0}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw:checked{background:var(--moon)}
+.sw:checked::after{transform:translateX(20px)}
+.acts{justify-content:flex-start}
+.foot{font-size:13px;color:var(--mute);margin:8px 4px 0;line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--s1);border-radius:18px;padding:14px 16px}
+.stat span{display:block;font-size:13px;color:var(--mute)}
+.stat b{display:block;font-size:28px;font-weight:300;font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:2px;letter-spacing:-.01em}
+.hint{font-size:15px;margin:0 4px 14px;line-height:1.6}
+.rows{position:relative;font-size:13px}
+.axis,.dr{display:grid;grid-template-columns:4.6em minmax(0,1fr) 5.4em;column-gap:10px;align-items:center}
+.axis{height:22px;color:var(--dim)}
+.axis div{position:relative;height:100%}
+.axis div span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.dr{width:100%;border:0;background:none;padding:0;min-height:30px;text-align:left;font-size:13px;border-radius:8px}
+.dr .d{color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums;padding-left:4px}
+.dr .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding-right:4px}
+.dr .tr{position:relative;height:30px}
+.dr .tr i{position:absolute;top:50%;height:10px;margin-top:-5px;border-radius:5px;background:var(--moon);z-index:1}
+.dr .tr i.live{background:repeating-linear-gradient(45deg,var(--moon) 0 5px,rgba(159,176,255,.35) 5px 10px)}
+.dr.sel{background:var(--s2)}
+.plot{position:absolute;top:22px;bottom:0;left:calc(4.6em + 10px);right:calc(5.4em + 10px);pointer-events:none}
+.plot i{position:absolute;top:0;bottom:0;border-left:1px solid var(--line)}
+.plot i.gb{border-left:1.5px dashed rgba(159,176,255,.55)}
+.plot i.gw{border-left:1.5px dashed rgba(255,165,128,.6)}
+.lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin:14px 0 0}
+.lg span{display:inline-flex;align-items:center;gap:6px}
+.lg i{width:14px;border-top:1.5px dashed}
+.tip{padding:14px 18px;position:relative}
+.tip+.tip::before{content:"";position:absolute;top:0;left:18px;right:0;border-top:1px solid var(--line)}
+.tip b{display:block;font-size:16px;font-weight:600;margin-bottom:2px}
+.tip p{margin:0;color:var(--mute);font-size:14px;line-height:1.65}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(10,11,16,.86);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:4px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 4px) max(16px,env(safe-area-inset-left,0px))}
+.tabs .in{max-width:460px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.tab{border:0;background:none;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;min-height:52px;padding:4px 0}
+.tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab[aria-selected=true]{color:var(--ink)}
+#ov{position:fixed;inset:0;z-index:50;background:#000;color:#454a5c;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 24px) 24px calc(env(safe-area-inset-bottom,0px) + 24px);transition:background-color 1s linear;user-select:none;-webkit-user-select:none}
+#oN{transition:opacity 2s ease;width:100%}
+#oN.off{opacity:0}
+#oN.off button{pointer-events:none}
+.nclk{font-size:64px;font-weight:200;line-height:1;font-variant-numeric:tabular-nums}
+.nl{font-size:15px;margin:14px 0 0}
+.nk{font-size:13px;margin:16px auto 0;max-width:24em;line-height:1.6}
+.nb{display:flex;justify-content:center;gap:12px;margin-top:40px}
+.dim{border:1px solid #23262f;background:none;color:#4d5263;border-radius:12px;min-height:44px;padding:8px 16px;font-size:15px}
+#ov.ring{animation:fl 1.2s steps(1) infinite;color:#111}
+@keyframes fl{0%{background:#fff}50%{background:#ffc9ae}}
+@media(prefers-reduced-motion:reduce){#ov.ring{animation:none;background:#ffc9ae}}
+.rclk{font-size:clamp(80px,26vw,120px);font-weight:200;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.rt{font-size:22px;font-weight:700;margin:14px 0 0}
+.hold{margin-top:44px;width:min(320px,84vw);min-height:76px;border-radius:38px;border:0;color:#fff;font-size:20px;font-weight:700;background:linear-gradient(90deg,#ff7a59 calc(var(--p,0)*100%),#111 0);touch-action:none;-webkit-touch-callout:none}
+.rs{font-size:14px;margin:14px 0 0;opacity:.7}
+#ov.morn{background:#f6f1ea;color:#16181f}
+.mt{font-size:28px;font-weight:700;margin:0}
+.ms{font-size:52px;font-weight:200;margin:14px 0 0;font-variant-numeric:tabular-nums;line-height:1.1}
+.ms2{color:#5c6172;margin:8px 0 28px;font-size:15px;line-height:1.6}
+.mc{border:0;border-radius:14px;background:#16181f;color:#fff;min-height:50px;padding:8px 28px;font-size:16px;font-weight:600}
 </style>
 </head>
 <body>
+<main class="app">
 
-<header class="band hero"><div class="in hg">
-  <div class="head">
-    <h1>おやすみ逆算時計</h1>
-    <div id="rec" class="rec" hidden><p id="recT"></p><div class="rb"><button class="ghost" id="rec1"></button><button class="ghost" id="rec2"></button></div></div>
-    <p class="big" id="big">今夜は 23:15 に布団へ</p>
-    <p class="sub" id="sub">スマホを置くのは 22:15</p>
+<section data-view="tonight">
+  <p class="date" id="today">11月30日（月）</p>
+  <h1>今夜</h1>
+  <div class="card rec" id="rec" hidden><p id="recT"></p><div class="rb"><button class="pill pri" id="rec1" type="button"></button><button class="pill" id="rec2" type="button"></button></div></div>
+  <div class="card hero">
+    <p class="lbl">布団に入る</p>
+    <p class="tm" id="bedT">23:15</p>
+    <p class="st" id="stat"></p>
+    <button class="cta" id="go" type="button">おやすみ</button>
+    <p class="cap" id="cap">7:00 にアラーム ・ 押した時刻を就寝として記録</p>
   </div>
-  <div class="act">
-    <button class="go" id="go">おやすみ<small id="goT">アラーム 7:00 ・押した時刻を就寝として記録</small></button>
-    <label class="chk"><input type="checkbox" id="cLight" checked>起きる15分前から画面をだんだん明るくする</label>
-    <button class="ghost" id="test">音のテスト（大きな音が3秒）</button>
-    <p class="note" id="testMsg">寝る前にこのページを開いたまま、iPhoneを充電器へ。本体のアラームも必ず一緒にセットしてください。</p>
+  <div class="card"><p class="ct">今夜の流れ</p><ol class="tl" id="tl"></ol></div>
+  <p class="gh">設定</p>
+  <div class="grp">
+    <label class="row" for="cWake"><span>起きる時刻</span><input type="time" id="cWake" value="07:00"></label>
+    <div class="row"><span>眠りたい時間</span><span class="stp"><button type="button" id="nMinus" aria-label="15分減らす">−</button><output id="vNeed">7時間30分</output><button type="button" id="nPlus" aria-label="15分増やす">+</button></span></div>
+    <label class="row"><span>寝つくまで</span><span class="v" id="vLat">15分</span><select id="cLat" aria-label="寝つくまで"><option value="0">すぐ眠れる</option><option value="10">10分</option><option value="15">15分</option><option value="20">20分</option><option value="30">30分</option><option value="45">45分</option></select></label>
+    <label class="row"><span>スマホを置く</span><span class="v" id="vPut">布団の1時間前</span><select id="cPut" aria-label="スマホを置く"><option value="30">布団の30分前</option><option value="45">布団の45分前</option><option value="60">布団の1時間前</option><option value="90">布団の1時間半前</option></select></label>
+    <label class="row"><span>アラームの音</span><span class="v" id="vSnd">警報</span><select id="cSnd" aria-label="アラームの音"><option value="alarm">警報（低い音・いちばん強い）</option><option value="beep">電子音（ピピピピ）</option><option value="siren">サイレン</option></select></label>
+    <div class="row"><span>音を試す<small>大きな音が3秒鳴ります</small></span><button class="pill" id="test" type="button"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>再生</button></div>
+    <label class="row" for="cLight"><span>起きる15分前から画面を明るく</span><input type="checkbox" class="sw" id="cLight" checked></label>
   </div>
-  <div class="figw"><div class="fig" id="fig"></div></div>
-</div></header>
+  <p class="foot" id="testMsg">寝る前にこのページを開いたまま充電器へ。iPhone本体のアラームも一緒にセットしてください。</p>
+</section>
 
-<section class="band ctlb"><div class="in"><div class="ctl">
-  <div class="f"><label for="cWake">起きる時刻</label><input type="time" id="cWake" value="07:00"></div>
-  <div class="f"><label for="cNeed">眠りたい時間 <span class="val" id="needV">7時間30分</span></label><input type="range" id="cNeed" min="5" max="10" step="0.25" value="7.5"></div>
-  <div class="f"><label for="cLat">寝つくまで</label><select id="cLat"><option value="0">すぐ眠れる</option><option value="10">10分</option><option value="15" selected>15分</option><option value="20">20分</option><option value="30">30分</option><option value="45">45分</option></select></div>
-  <div class="f"><label for="cPut">スマホを置く</label><select id="cPut"><option value="30">布団の30分前</option><option value="45">布団の45分前</option><option value="60" selected>布団の1時間前</option><option value="90">布団の1時間半前</option></select></div>
-</div></div></section>
-
-<section class="band"><div class="in">
-  <h2>睡眠日誌（この2週間）</h2>
-  <p class="lead">濃い帯が布団にいた時間、薄い帯が今の設定での目標です。「おやすみ」を押した時刻と、アラームを止めた時刻が自動で入ります。右の数字は寝つくまでの時間を引いた睡眠の目安です。</p>
+<section data-view="log" hidden>
+  <p class="date">この2週間</p>
+  <h1>日誌</h1>
   <div class="stats">
-    <div class="stat"><span>記録した夜</span><b id="sN">0日</b></div>
     <div class="stat"><span>平均の就寝</span><b id="sBed">—</b></div>
     <div class="stat"><span>平均の睡眠</span><b id="sSl">—</b></div>
-    <div class="stat"><span>目標までに布団へ</span><b id="sOk">—</b></div>
+    <div class="stat"><span>目標どおりに布団へ</span><b id="sOk">—</b></div>
+    <div class="stat"><span>記録した夜</span><b id="sN">0日</b></div>
   </div>
   <p class="hint" id="hint"></p>
-  <div class="dy" id="dy"></div>
-  <details class="man"><summary>記録を手で追加・直す</summary>
-    <form id="mf">
-      <div class="f"><label for="md">夜の日付</label><input type="date" id="md" required></div>
-      <div class="f"><label for="mb">布団に入った</label><input type="time" id="mb" value="23:30" required></div>
-      <div class="f"><label for="mw">起きた</label><input type="time" id="mw" value="07:00" required></div>
-      <button class="pri" type="submit">保存</button>
-    </form>
-    <p class="msg" id="mMsg">同じ日付の記録があれば上書きします。</p>
-  </details>
-</div></section>
-
-<section class="band tipsb"><div class="in">
-  <h2>iPhone本体の目覚ましも強くする</h2>
-  <p class="lead">このページは画面をつけたままでないと鳴りません。いちばん頼れるのは本体のアラームなので、そちらも一緒に強くしておきます。</p>
-  <div class="tips">
-    <div><h3>音で起きないとき</h3><ol>
-      <li><b>アラームの音量を最大に固定</b>設定 →「サウンドと触覚」で「着信音と通知音」を右端に。「ボタンで変更」をオフにすると、横のボタンで下がらなくなります。アラームはこの音量で鳴ります。</li>
-      <li><b>3本かける</b><span data-t="w">7:00</span>・<span data-t="w5">7:05</span>・<span data-t="w10">7:10</span>の3本。毎日同じ音だと慣れてしまうので、ときどき音を変えるのも効きます。</li>
-      <li><b>このページの音を朝だけ最大に</b>このページの音はメディア音量で鳴ります。ショートカット → オートメーション →「時刻」で <span data-t="wm10">6:50</span>、「すぐに実行」を選び、アクション「音量を設定」を100%に。寝る前に下げていても朝には戻ります。</li>
-      <li><b>Apple Watchがあれば</b>手首の振動も重ねると、音だけのときより気づくきっかけが増えます。</li>
-    </ol></div>
-    <div><h3>夜更かしを止めるには</h3><ol>
-      <li><b>就寝準備で画面を静かに</b>ヘルスケア →「睡眠」のスケジュールで就寝 <span data-t="bed">23:15</span>・起床 <span data-t="w">7:00</span>、就寝準備を <span data-t="putm">1時間</span> に。<span data-t="put">22:15</span> から睡眠集中モードになります。</li>
-      <li><b>充電は布団から手が届かない場所で</b>1〜2m離すと、寝ころんだまま触れなくなり、アラームの音も届きます。</li>
-      <li><b>起きたらすぐカーテンを開ける</b>朝の光を浴びると体内時計が前にずれて、夜に早く眠くなります。</li>
-      <li><b>早めるのは少しずつ</b>いつもより1時間以上早く布団に入っても、なかなか眠れないことが多いです。15分ずつ前へずらしていきます。</li>
-    </ol></div>
+  <div class="card">
+    <div class="rows"><div class="axis"><span></span><div><span style="left:7.14%">22時</span><span style="left:35.71%">2時</span><span style="left:64.29%">6時</span><span style="left:92.86%">10時</span></div><span></span></div><div id="dy"></div><div class="plot" id="plot"></div></div>
+    <p class="lg"><span><i style="border-color:var(--moon)"></i>目標の就寝 <b id="lgB">23:15</b></span><span><i style="border-color:var(--dawn)"></i>起床 <b id="lgW">7:00</b></span></p>
   </div>
-</div></section>
+  <p class="gh">記録を追加・直す<small>上の行をタップすると、その夜を直せます</small></p>
+  <form class="grp" id="mf">
+    <label class="row" for="md"><span>夜の日付</span><input type="date" id="md" required></label>
+    <label class="row" for="mb"><span>布団に入った</span><input type="time" id="mb" value="23:30" required></label>
+    <label class="row" for="mw"><span>起きた</span><input type="time" id="mw" value="07:00" required></label>
+    <div class="row acts"><button class="pill pri" type="submit">保存</button><button class="pill del" type="button" id="mDel" hidden>この夜を消す</button></div>
+  </form>
+  <p class="foot" id="mMsg">同じ日付の記録があれば上書きします。</p>
+</section>
 
-<footer class="band foot"><div class="in"><p id="store"></p><p>Safariの共有ボタン →「ホーム画面に追加」で、アプリのように開けて記録も消えにくくなります（追加する前の記録は引き継がれません）。</p></div></footer>
+<section data-view="tips" hidden>
+  <p class="date">起きられる仕組みを作る</p>
+  <h1>コツ</h1>
+  <p class="gh">このページで起きるには</p>
+  <div class="grp">
+    <div class="tip"><b>開いたまま充電器へ</b><p>画面をつけたままでないと鳴りません。「おやすみ」を押すと画面は真っ暗になり、タップすると10秒だけ時刻が出ます。</p></div>
+    <div class="tip"><b>明るさは最小でOK</b><p>コントロールセンターで画面を暗くしても、音の大きさは変わりません。</p></div>
+    <div class="tip"><b>音量は朝だけ自動で最大に</b><p>このページの音はメディア音量で鳴ります。ショートカット → オートメーション →「時刻」で <span data-t="wm10">6:50</span>、「すぐに実行」→ アクション「音量を設定」を100%にすると、寝る前に下げていても朝には戻ります。</p></div>
+    <div class="tip"><b>ホーム画面に追加</b><p>Safariの共有ボタン →「ホーム画面に追加」で、アプリのように開けて記録も消えにくくなります（追加する前の記録は引き継がれません）。</p></div>
+  </div>
+  <p class="gh">iPhone本体のアラームも強くする</p>
+  <div class="grp">
+    <div class="tip"><b>アラームの音量を最大で固定</b><p>設定 →「サウンドと触覚」で「着信音と通知音」を右端に。「ボタンで変更」をオフにすると、横のボタンで下がらなくなります。</p></div>
+    <div class="tip"><b>3本かける</b><p><span data-t="w">7:00</span>・<span data-t="w5">7:05</span>・<span data-t="w10">7:10</span>。毎日同じ音だと慣れてしまうので、ときどき音を変えるのも効きます。</p></div>
+    <div class="tip"><b>Apple Watchがあれば</b><p>手首の振動も重ねると、音だけのときより気づくきっかけが増えます。</p></div>
+  </div>
+  <p class="gh">夜更かしを止める</p>
+  <div class="grp">
+    <div class="tip"><b>就寝準備で画面を静かに</b><p>ヘルスケア →「睡眠」のスケジュールで就寝 <span data-t="bed">23:15</span>・起床 <span data-t="w">7:00</span>、就寝準備を <span data-t="putm">1時間</span> に。<span data-t="put">22:15</span> から睡眠集中モードになります。</p></div>
+    <div class="tip"><b>充電は布団から手が届かない場所で</b><p>1〜2m離すと、寝ころんだまま触れなくなり、アラームの音も届きます。</p></div>
+    <div class="tip"><b>起きたらすぐカーテンを開ける</b><p>朝の光を浴びると体内時計が前にずれて、夜に早く眠くなります。</p></div>
+    <div class="tip"><b>早めるのは15分ずつ</b><p>いつもより1時間以上早く布団に入っても、なかなか眠れないことが多いです。</p></div>
+  </div>
+  <p class="foot" id="store"></p>
+</section>
+
+</main>
+
+<nav class="tabs" aria-label="画面の切り替え"><div class="in" role="tablist">
+  <button class="tab" role="tab" data-go="tonight" aria-selected="true" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>今夜</button>
+  <button class="tab" role="tab" data-go="log" aria-selected="false" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M4 12h14M4 17h8"/></svg>日誌</button>
+  <button class="tab" role="tab" data-go="tips" aria-selected="false" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/></svg>コツ</button>
+</div></nav>
 
 <div id="ov" hidden>
-  <div id="oN"><div class="clk" id="nClk">0:00</div><p class="lft" id="nLeft"></p><p class="lk" id="nLock"></p></div>
-  <div id="oR" hidden><div class="clk" id="rClk">7:00</div><p class="rt">起きる時間です</p><button class="hold" id="hold">長押しで止める</button></div>
-  <div id="oM" hidden><p class="mt">おはようございます</p><p class="ms" id="mSum"></p><p class="ms2">カーテンを開けて、光を浴びましょう。</p><button class="mc" id="mClose">日誌を見る</button></div>
-  <div class="bot" id="oBot"><button class="dim" id="bUp">もう起きた</button><button class="dim" id="bCan">取り消す</button></div>
+  <div id="oN">
+    <div class="nclk" id="nClk">0:00</div>
+    <p class="nl" id="nLeft"></p>
+    <p class="nk" id="nLock"></p>
+    <p class="nk">画面は真っ暗になります。タップすると10秒だけ表示します。</p>
+    <div class="nb"><button class="dim" id="bUp" type="button">もう起きた</button><button class="dim" id="bCan" type="button">取り消す</button></div>
+  </div>
+  <div id="oR" hidden><div class="rclk" id="rClk">7:00</div><p class="rt">起きる時間です</p><button class="hold" id="hold" type="button">長押しで止める</button><p class="rs">止めるまで鳴り続けます</p></div>
+  <div id="oM" hidden><p class="mt">おはようございます</p><p class="ms" id="mDur"></p><p class="ms2" id="mSub"></p><button class="mc" id="mClose" type="button">日誌を見る</button></div>
 </div>
 
 <script>
 {
 const $=i=>document.getElementById(i);
-const DEF={wake:'07:00',need:7.5,lat:15,put:60,light:15};
-const MIN=60000,HR=3600000,WD='日月火水木金土',LS='oyasumi-v1';
+const DEF={wake:'07:00',need:7.5,lat:15,put:60,light:15,snd:'alarm'};
+const SND={alarm:'警報',beep:'電子音',siren:'サイレン'},LAT={0:'すぐ眠れる',10:'10分',15:'15分',20:'20分',30:'30分',45:'45分'},PUT={30:'布団の30分前',45:'布団の45分前',60:'布団の1時間前',90:'布団の1時間半前'};
+const MIN=6e4,HR=36e5,WD='日月火水木金土',LS='oyasumi-v1',R=22050;
 const SM={local:'記録はこの端末のブラウザにだけ保存されます（ほかの人には見えません）。7日以上開かないと、Safariが消すことがあります。',none:'この端末では記録を保存できません（プライベートブラウズでは保存されません）。'};
-let st={s:{...DEF},n:[],armed:null},mode=null,tick=null,lock=null,S=null,ctx=null,ringing=false;
-const au=new Audio();au.preload='auto';
-const ov=$('ov'),fig=$('fig');
+let st={s:{...DEF},n:[],armed:null},mode=null,tick=null,lock=null,ctx=null,ringing=false,hideT=null,testT=null,sel=null,SIL=null;
+const snd={},au=new Audio();au.preload='auto';
+const ov=$('ov');
 const pad=n=>String(n).padStart(2,'0');
 const hm=t=>{const d=new Date(t);return d.getHours()+':'+pad(d.getMinutes())};
-const dur=ms=>{const m=Math.max(0,Math.round(ms/MIN)),h=Math.floor(m/60),r=m%60;return h?h+'時間'+(r?pad(r)+'分':''):r+'分'};
+const hhmm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const dur=ms=>{const m=Math.max(0,Math.round(ms/MIN)),h=Math.floor(m/60),r=m%60;return h?h+'時間'+(r?r+'分':''):r+'分'};
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const nkey=t=>{const d=new Date(t);if(d.getHours()<12)d.setDate(d.getDate()-1);return ymd(d)};
 const at=(k,t,add=0)=>{const [y,mo,da]=k.split('-').map(Number),[h,m]=t.split(':').map(Number);return new Date(y,mo-1,da+add,h,m).getTime()};
-const tw=s=>[...s].reduce((a,c)=>a+(c.charCodeAt(0)>255?14:8),0);
 const rel18=t=>{const d=new Date(t);return(d.getHours()*60+d.getMinutes()-1080+1440)%1440};
-const fromRel=m=>{const a=Math.round(m+1080)%1440;return Math.floor(a/60)+':'+pad(a%60)};
-function plan(now=Date.now()){const s=st.s,k=ymd(new Date(now));let w=at(k,s.wake);if(w<=now)w=at(k,s.wake,1);const bed=w-(s.need*60+s.lat)*MIN;return{w,bed,put:bed-s.put*MIN,light:w-s.light*MIN}}
-function norm(x){const o={s:{...DEF},n:[],armed:null};if(x&&typeof x==='object'){if(x.s)for(const k in DEF)if(typeof x.s[k]===typeof DEF[k])o.s[k]=x.s[k];if(Array.isArray(x.n))o.n=x.n.filter(r=>r&&/^\d{4}-\d\d-\d\d$/.test(r.k)&&+r.w>+r.b&&+r.b>0).map(r=>({k:r.k,b:+r.b,w:+r.w}));if(x.armed&&+x.armed.b&&+x.armed.at)o.armed={b:+x.armed.b,at:+x.armed.at}}if(!/^\d\d:\d\d$/.test(o.s.wake))o.s.wake=DEF.wake;return o}
-function store(k){$('store').textContent=SM[k]||''}
+const fromRel=m=>{const a=(Math.round(m+1080)%1440+1440)%1440;return Math.floor(a/60)+':'+pad(a%60)};
+const fmtDate=t=>{const d=new Date(t);return`${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）`};
+function plan(now=Date.now()){const s=st.s,k=ymd(new Date(now));let w=at(k,s.wake);if(w<=now)w=at(k,s.wake,1);const bed=w-(s.need*60+s.lat)*MIN;return{w,bed,asleep:bed+s.lat*MIN,put:bed-s.put*MIN,light:w-s.light*MIN}}
+function norm(x){const o={s:{...DEF},n:[],armed:null};if(x&&typeof x==='object'){if(x.s)for(const k in DEF)if(typeof x.s[k]===typeof DEF[k])o.s[k]=x.s[k];if(Array.isArray(x.n))o.n=x.n.filter(r=>r&&/^\d{4}-\d\d-\d\d$/.test(r.k)&&+r.w>+r.b&&+r.b>0).map(r=>({k:r.k,b:+r.b,w:+r.w}));if(x.armed&&+x.armed.b&&+x.armed.at)o.armed={b:+x.armed.b,at:+x.armed.at}}
+  const s=o.s;if(!/^\d\d:\d\d$/.test(s.wake))s.wake=DEF.wake;if(!SND[s.snd])s.snd=DEF.snd;if(!(s.lat in LAT))s.lat=DEF.lat;if(!(s.put in PUT))s.put=DEF.put;s.need=Math.min(10,Math.max(5,s.need));return o}
+function store(k){$('store').textContent=SM[k]}
 function save(){try{localStorage.setItem(LS,JSON.stringify(st));store('local')}catch(e){store('none')}}
 function upsert(r){st.n=[r,...st.n.filter(x=>x.k!==r.k)].sort((a,b)=>b.b-a.b).slice(0,120)}
 
-function renderHero(){const now=Date.now(),p=plan(now),big=$('big'),sub=$('sub');
-  if(now<p.put){big.textContent=`今夜は ${hm(p.bed)} に布団へ`;sub.textContent=`スマホを置くのは ${hm(p.put)}、あと ${dur(p.put-now)}`;sub.className='sub'}
-  else if(now<p.bed){big.textContent=`今夜は ${hm(p.bed)} に布団へ`;sub.textContent=`もうスマホを置く時間です。布団まであと ${dur(p.bed-now)}`;sub.className='sub warn'}
-  else{big.textContent=`今寝れば 約${dur(p.w-now-st.s.lat*MIN)}`;sub.textContent=`目標の ${hm(p.bed)} を ${dur(now-p.bed)} 過ぎています（${hm(p.w)} に起きる場合）`;sub.className='sub warn'}
-  $('goT').textContent=`アラーム ${hm(p.w)} ・押した時刻を就寝として記録`;
-  const v={w:hm(p.w),w5:hm(p.w+5*MIN),w10:hm(p.w+10*MIN),wm10:hm(p.w-10*MIN),bed:hm(p.bed),put:hm(p.put),putm:dur(st.s.put*MIN)};
-  document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=v[e.dataset.t]});
-  drawFig(now,p)}
+function renderTonight(){const now=Date.now(),p=plan(now),s=st.s,stt=$('stat');
+  $('today').textContent=fmtDate(now);$('bedT').textContent=hm(p.bed);
+  if(now<p.put){stt.textContent=`布団まで あと ${dur(p.bed-now)}\n${dur(p.w-p.asleep)} 眠れます`;stt.className='st'}
+  else if(now<p.bed){stt.textContent=`スマホを置く時間です\n布団まで あと ${dur(p.bed-now)}`;stt.className='st warn'}
+  else{stt.textContent=`目標を ${dur(now-p.bed)} 過ぎています\n今寝れば ${dur(p.w-now-s.lat*MIN)} 眠れます`;stt.className='st warn'}
+  $('cap').textContent=`${hm(p.w)} にアラーム ・ 押した時刻を就寝として記録`;
+  const ev=[{t:p.put,n:'スマホを置く'},{t:p.bed,n:s.lat?'布団に入る':'布団に入って眠る',c:s.lat?'':'asleep',sub:s.lat?'':`ここから ${dur(p.w-p.asleep)}`}];
+  if(s.lat)ev.push({t:p.asleep,n:'眠りにつく（目安）',c:'asleep',sub:`ここから ${dur(p.w-p.asleep)}`});
+  if(s.light)ev.push({t:p.light,n:'画面がだんだん明るく'});
+  ev.push({t:p.w,n:'起きる',c:'wake',sub:SND[s.snd]+'のアラーム'},{t:now,n:'いま',c:'now'});
+  ev.sort((a,b)=>a.t-b.t||(a.c==='now'?1:-1));
+  const seg=m=>m<p.asleep?'':(s.light&&m>=p.light)?'l-dawn':'l-sleep';
+  $('tl').innerHTML=ev.map((e,i)=>{const nx=ev[i+1],cls=[e.c||'',nx?seg((e.t+nx.t)/2):'',e.c!=='now'&&e.t<now?'past':''].join(' ');return`<li class="${cls}"><span class="t">${hm(e.t)}</span><span class="r"></span><span class="n">${e.n}${e.sub?`<small>${e.sub}</small>`:''}</span></li>`}).join('');
+  const v={w:hm(p.w),w5:hm(p.w+5*MIN),w10:hm(p.w+10*MIN),wm10:hm(p.w-10*MIN),bed:hm(p.bed),put:hm(p.put),putm:dur(s.put*MIN)};
+  document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=v[e.dataset.t]})}
 
-function drawFig(now=Date.now(),p=plan(now)){const W=fig.clientWidth,H=fig.clientHeight;if(!W)return;
-  const a=new Date(p.put-HR);a.setMinutes(0,0,0);const b=new Date(p.w+HR);if(b.getMinutes()||b.getSeconds()){b.setMinutes(0,0,0);b.setHours(b.getHours()+1)}
-  const t0=a.getTime(),t1=b.getTime(),L=4,R=4,T=48,TH=44,X=t=>L+(t-t0)/(t1-t0)*(W-L-R);
-  const lab=(t,y,txt,cls,an)=>{const w=tw(txt);let x=X(t);if(an==='start'&&x+w>W-R){x=W-R;an='end'}if(an==='end'&&x-w<L){x=L;an='start'}if(an==='middle')x=Math.max(L+w/2,Math.min(W-R-w/2,x));return`<text x="${x.toFixed(1)}" y="${y}" text-anchor="${an}" class="${cls}">${txt}</text>`};
-  const seg=(s,e,f)=>`<rect x="${X(s).toFixed(1)}" y="${T}" width="${Math.max(0,X(e)-X(s)).toFixed(1)}" height="${TH}" fill="${f}"/>`;
-  const asleep=p.bed+st.s.lat*MIN,lit=st.s.light>0,se=lit?Math.max(asleep,p.light):p.w;
-  let o=`<defs><linearGradient id="dawn" x1="0" x2="1"><stop offset="0" stop-color="#110d33"/><stop offset="1" stop-color="#ffb48a"/></linearGradient><clipPath id="tk"><rect x="${L}" y="${T}" width="${W-L-R}" height="${TH}" rx="12"/></clipPath></defs><g clip-path="url(#tk)"><rect x="${L}" y="${T}" width="${W-L-R}" height="${TH}" fill="rgba(255,255,255,.09)"/>`;
-  o+=seg(p.put,p.bed,'#a99cf0')+seg(p.bed,asleep,'#4a3fa0')+seg(asleep,p.w,'#110d33')+(lit?seg(se,p.w,'url(#dawn)'):'');
-  let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,x0=X(asleep),x1=X(se);
-  for(let i=0,n=Math.floor((x1-x0)/16);i<n;i++)o+=`<circle cx="${(x0+6+rnd()*(x1-x0-12)).toFixed(1)}" cy="${(T+8+rnd()*(TH-16)).toFixed(1)}" r="${(.8+rnd()*1.1).toFixed(1)}" fill="#fff" opacity="${(.35+rnd()*.5).toFixed(2)}"/>`;
-  o+='</g>';const ev=W<520?2:1;
-  for(let t=t0,i=0;t<=t1;t+=HR,i++){const x=X(t).toFixed(1);o+=`<line x1="${x}" x2="${x}" y1="${T+TH}" y2="${T+TH+5}" stroke="rgba(255,255,255,.35)"/>`;if(i%ev===0&&t>t0&&t<t1)o+=`<text x="${x}" y="${T+TH+46}" text-anchor="middle" class="t">${new Date(t).getHours()}時</text>`}
-  o+=`<circle cx="${X(p.w).toFixed(1)}" cy="${T+TH/2}" r="10" fill="#ff7a59" stroke="#f3f1ff" stroke-width="2.5"/>`;
-  if(now>=t0&&now<=t1){const x=X(now).toFixed(1);o+=`<line x1="${x}" x2="${x}" y1="22" y2="${T+TH+4}" stroke="#fff" stroke-width="2"/>`+lab(now,16,`いま ${hm(now)}`,'b','middle')}
-  o+=lab(p.put,T-12,`スマホを置く ${hm(p.put)}`,'','start')+lab(p.bed,T+TH+24,`布団へ ${hm(p.bed)}`,'b','start')+lab(p.w,T+TH+24,`起きる ${hm(p.w)}`,'b','end');
-  fig.innerHTML=`<svg width="${W}" height="${H}" role="img" aria-label="今夜の予定：スマホを置く ${hm(p.put)}、布団へ ${hm(p.bed)}、起きる ${hm(p.w)}">${o}</svg>`}
-const ro=new ResizeObserver(()=>drawFig());ro.observe(fig);
-
-function renderDiary(){const now=Date.now(),s=st.s,map={};st.n.forEach(r=>{map[r.k]=r});
+function renderLog(){const now=Date.now(),s=st.s,map={};st.n.forEach(r=>{map[r.k]=r});
   const [y,m,d]=nkey(now).split('-').map(Number),keys=[];for(let i=0;i<14;i++)keys.push(ymd(new Date(y,m-1,d-i)));
-  const pc=(k,t)=>Math.max(0,Math.min(100,(t-at(k,'20:00'))/(16*HR)*100));
-  let h='<span></span><div class="ax">'+[2,4,6,8,10,12,14].map((o,i)=>`<span class="${i%2?'o':''}" style="left:${o/16*100}%">${(20+o)%24}時</span>`).join('')+'</div><span></span><span></span>';
-  keys.forEach(k=>{const r=map[k],live=!r&&st.armed&&nkey(st.armed.b)===k,dt=new Date(at(k,'12:00')),lbl=(dt.getMonth()+1)+'/'+dt.getDate()+'('+WD[dt.getDay()]+')';
-    const tWk=at(k,s.wake,1),tB=tWk-(s.need*60+s.lat)*MIN;let bar='',val='—',btn='';
-    if(r){bar=`<i class="sb" style="left:${pc(k,r.b)}%;width:${pc(k,r.w)-pc(k,r.b)}%"></i>`;val=dur(r.w-r.b-s.lat*MIN);btn=`<button class="dx" data-k="${k}" aria-label="${lbl}の記録を消す">×</button>`}
-    else if(live){bar=`<i class="sb live" style="left:${pc(k,st.armed.b)}%;width:${Math.max(1,pc(k,now)-pc(k,st.armed.b))}%"></i>`;val='記録中'}
-    h+=`<span class="dl">${lbl}</span><div class="tr${r||live?'':' empty'}"><i class="mn" style="left:25%"></i><i class="tg" style="left:${pc(k,tB)}%;width:${pc(k,tWk)-pc(k,tB)}%"></i>${bar}</div><span class="dv">${val}</span><span>${btn}</span>`});
-  $('dy').innerHTML=h;
+  const pc=(k,t)=>Math.max(0,Math.min(100,(t-at(k,'21:00'))/(14*HR)*100));
+  $('dy').innerHTML=keys.map(k=>{const r=map[k],live=!r&&st.armed&&nkey(st.armed.b)===k,dt=new Date(at(k,'12:00'));let bar='',val='';
+    if(r){bar=`<i style="left:${pc(k,r.b)}%;width:${pc(k,r.w)-pc(k,r.b)}%"></i>`;val=dur(r.w-r.b-s.lat*MIN)}
+    else if(live){bar=`<i class="live" style="left:${pc(k,st.armed.b)}%;width:${Math.max(1,pc(k,now)-pc(k,st.armed.b))}%"></i>`;val='記録中'}
+    return`<button class="dr${sel===k?' sel':''}" type="button" data-k="${k}"><span class="d">${dt.getMonth()+1}/${dt.getDate()} ${WD[dt.getDay()]}</span><span class="tr">${bar}</span><span class="v">${val}</span></button>`}).join('');
+  const k0=keys[0],tw0=at(k0,s.wake,1),tb0=tw0-(s.need*60+s.lat)*MIN;
+  $('plot').innerHTML=`<i style="left:21.43%"></i><i class="gb" style="left:${pc(k0,tb0)}%"></i><i class="gw" style="left:${pc(k0,tw0)}%"></i>`;
+  $('lgB').textContent=hm(tb0);$('lgW').textContent=hm(tw0);
   const rs=keys.map(k=>map[k]).filter(Boolean),n=rs.length;let hint='';$('sN').textContent=n+'日';
-  if(n){const mb=rs.reduce((a,r)=>a+rel18(r.b),0)/n,tRel=rel18(plan().bed);$('sBed').textContent=fromRel(mb);
+  if(n){const mb=rs.reduce((a,r)=>a+rel18(r.b),0)/n,tRel=rel18(tb0);$('sBed').textContent=fromRel(mb);
     $('sSl').textContent=dur(rs.reduce((a,r)=>a+(r.w-r.b-s.lat*MIN),0)/n);
     $('sOk').textContent=rs.filter(r=>r.b<=at(r.k,s.wake,1)-(s.need*60+s.lat)*MIN).length+'/'+n+'日';
-    if(n>=3&&mb-tRel>30)hint=`平均の就寝が目標より ${dur((mb-tRel)*MIN)} 遅めです。いきなり ${hm(plan().bed)} を目指すより、まずは ${fromRel(Math.round((mb-15)/15)*15)} に布団へ。慣れたら15分ずつ早めると続きます。`;
-    else if(n>=3)hint='目標の時刻に近いペースで寝られています。この調子で。'}
-  else{$('sBed').textContent='—';$('sSl').textContent='—';$('sOk').textContent='—';hint='まだ記録がありません。今夜「おやすみ」を押すと、ここに1本目の帯が入ります。'}
+    if(n>=3&&mb-tRel>30)hint=`平均の就寝が目標より ${dur((mb-tRel)*MIN)} 遅めです。いきなり ${hm(tb0)} を目指すより、まずは ${fromRel(Math.round((mb-15)/15)*15)} に布団へ。慣れたら15分ずつ早めていきます。`;
+    else if(n>=3)hint='目標に近いペースで寝られています。'}
+  else{$('sBed').textContent='—';$('sSl').textContent='—';$('sOk').textContent='—';hint='まだ記録がありません。今夜「おやすみ」を押すと、ここに1本目が入ります。'}
   $('hint').textContent=hint}
 
-function fillCtl(){$('cWake').value=st.s.wake;$('cNeed').value=st.s.need;$('cLat').value=String(st.s.lat);$('cPut').value=String(st.s.put);$('cLight').checked=st.s.light>0;$('needV').textContent=dur(st.s.need*HR)}
-function changed(){save();renderHero();renderDiary()}
-['input','change'].forEach(ev=>$('cWake').addEventListener(ev,e=>{if(/^\d\d:\d\d$/.test(e.target.value)&&e.target.value!==st.s.wake){st.s.wake=e.target.value;changed()}}));
-$('cNeed').addEventListener('input',e=>{st.s.need=+e.target.value;$('needV').textContent=dur(st.s.need*HR);changed()});
-$('cLat').addEventListener('change',e=>{st.s.lat=+e.target.value;changed()});
-$('cPut').addEventListener('change',e=>{st.s.put=+e.target.value;changed()});
-$('cLight').addEventListener('change',e=>{st.s.light=e.target.checked?15:0;changed()});
+function fillCtl(){const s=st.s;$('cWake').value=s.wake;$('vNeed').textContent=dur(s.need*HR);$('cLat').value=String(s.lat);$('vLat').textContent=LAT[s.lat];$('cPut').value=String(s.put);$('vPut').textContent=PUT[s.put];$('cSnd').value=s.snd;$('vSnd').textContent=SND[s.snd];$('cLight').checked=s.light>0;$('nMinus').disabled=s.need<=5;$('nPlus').disabled=s.need>=10}
+function changed(){save();fillCtl();renderTonight();renderLog()}
+['input','change'].forEach(ev=>$('cWake').addEventListener(ev,e=>{const v=e.target.value;if(/^\d\d:\d\d$/.test(v)&&v!==st.s.wake){st.s.wake=v;changed()}}));
+$('nMinus').onclick=()=>{st.s.need=Math.max(5,st.s.need-.25);changed()};
+$('nPlus').onclick=()=>{st.s.need=Math.min(10,st.s.need+.25);changed()};
+$('cLat').onchange=e=>{st.s.lat=+e.target.value;changed()};
+$('cPut').onchange=e=>{st.s.put=+e.target.value;changed()};
+$('cSnd').onchange=e=>{st.s.snd=e.target.value;changed()};
+$('cLight').onchange=e=>{st.s.light=e.target.checked?15:0;changed()};
 
-function wav(R,sec,fn){const n=Math.floor(R*sec),v=new DataView(new ArrayBuffer(44+n*2)),w=(o,s)=>{for(let i=0;i<4;i++)v.setUint8(o+i,s.charCodeAt(i))};
+function show(v){document.querySelectorAll('[data-view]').forEach(e=>{e.hidden=e.dataset.view!==v});document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.go===v)));try{history.replaceState(null,'',v==='tonight'?location.pathname:'#'+v)}catch(e){}window.scrollTo(0,0)}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
+
+function wav(sec,fn){const n=Math.floor(R*sec),v=new DataView(new ArrayBuffer(44+n*2)),w=(o,s)=>{for(let i=0;i<4;i++)v.setUint8(o+i,s.charCodeAt(i))};
   w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,R,true);v.setUint32(28,R*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
   for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.round(Math.max(-1,Math.min(1,fn(i/R)))*32000),true);
   const u=new Uint8Array(v.buffer);let bin='';for(let i=0;i<u.length;i+=32768)bin+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return'data:audio/wav;base64,'+btoa(bin)}
-function sounds(){if(S)return S;const R=16000,tone=(t,f)=>{const x=6.2832*f*t;return(Math.sin(x)+.45*Math.sin(3*x)+.25*Math.sin(5*x))/1.7};
-  const beeps=(t,n,per)=>{const ph=t%per,k=Math.floor(ph/.16);if(k>=n)return 0;const u=ph-k*.16;if(u>.11)return 0;return Math.min(1,u/.006,(.11-u)/.006)*tone(t,(Math.floor(t/per)+k)%2?1318.5:1046.5)};
-  let ph=0;S={sil:wav(R,1,()=>0),ramp:wav(R,45,t=>(.2+.8*Math.min(1,t/40))*beeps(t,t<15?1:t<30?2:3,t<30?1:.8)),loud:wav(R,6,t=>{if(t<3)return beeps(t,4,.75);const f=760+640*Math.abs((t-3)*1.2%2-1);ph+=6.2832*f/R;return .95*(Math.sin(ph)+.4*Math.sin(3*ph))/1.4})};return S}
-function audioPrep(){sounds();try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{if(!ctx){const C=window.AudioContext||window.webkitAudioContext;if(C)ctx=new C()}if(ctx)ctx.resume()}catch(e){}}
+const bsq=(ph,f,lim)=>{let s=0;for(let k=1;k*f<lim;k+=2)s+=Math.sin(k*ph)/k;return s};
+const env=(u,len)=>u<0||u>len?0:Math.min(1,u/.004,(len-u)/.004);
+const GEN={
+  alarm:()=>{let a=0,b=0;return t=>{const c=t%12;if(c<8){const p=c%4;a+=6.2832*520/R;if(p>=2.5)return 0;return env(p%1,.5)*(.8*bsq(a,520,7000)+.35*Math.sin(2*a))}const q=c-8,f=Math.floor(q/.25)%2?1500:1000;b+=6.2832*f/R;return env(q%.25,.16)*bsq(b,f,9000)}},
+  beep:()=>{let a=0;return t=>{const p=t%1,k=Math.floor(p/.13);a+=6.2832*2400/R;return k<4?env(p-k*.13,.08)*bsq(a,2400,10000):0}},
+  siren:()=>{let a=0;return t=>{const f=650+850*Math.abs((t/1.6)%2-1);a+=6.2832*f/R;return .95*bsq(a,f,8000)}}};
+const LOOP={alarm:12,beep:6,siren:6.4};
+function sounds(k){if(!snd[k]){const g1=GEN[k](),g2=GEN[k]();snd[k]={ramp:wav(12,t=>(.45+.55*Math.min(1,t/10))*g1(t)),loop:wav(LOOP[k],g2)}}return snd[k]}
+function sil(){return SIL||(SIL=wav(.5,()=>0))}
+function audioPrep(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{if(!ctx){const C=window.AudioContext||window.webkitAudioContext;if(C)ctx=new C()}if(ctx)ctx.resume()}catch(e){}}
 function play(src,loop){au.loop=loop;au.src=src;return au.play()}
-function beepFallback(){if(!ctx||ctx._o)return;try{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;o.type='square';o.frequency.value=1046;o.connect(g);g.connect(ctx.destination);for(let i=0;i<1200;i++){g.gain.setValueAtTime(.5,t+i*.5);g.gain.setValueAtTime(0,t+i*.5+.25)}o.start();ctx._o=o}catch(e){}}
+function beepFallback(){if(!ctx||ctx._o)return;try{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;o.type='square';o.frequency.value=520;o.connect(g);g.connect(ctx.destination);for(let i=0;i<1200;i++){g.gain.setValueAtTime(.6,t+i*.5);g.gain.setValueAtTime(0,t+i*.5+.3)}o.start();ctx._o=o}catch(e){}}
 function stopSound(){au.onended=null;au.pause();au.loop=false;if(ctx&&ctx._o){try{ctx._o.stop()}catch(e){}ctx._o=null}}
 au.addEventListener('error',()=>{if(ringing)beepFallback()});
+$('test').onclick=()=>{audioPrep();const m=$('testMsg'),S=sounds(st.s.snd);au.onended=null;play(S.loop,false).then(()=>{m.textContent='聞こえましたか？ 小さければ音量ボタンで上げてください（メディア音量で鳴ります）。';clearTimeout(testT);testT=setTimeout(()=>{if(!mode)au.pause()},3000)}).catch(()=>{m.textContent='音を鳴らせませんでした。もう一度押してみてください。'})};
 
-function setMode(m){mode=m;ov.hidden=!m;ov.className=m||'';$('oN').hidden=m!=='night';$('oR').hidden=m!=='ring';$('oM').hidden=m!=='morn';$('oBot').hidden=m!=='night';ov.style.background='';ov.style.color='';document.body.style.overflow=m?'hidden':''}
-async function wl(){const el=$('nLock');try{if(!navigator.wakeLock)throw 0;lock=await navigator.wakeLock.request('screen');el.textContent='画面ロック防止：オン。このまま充電器につないでおけば大丈夫です。';lock.addEventListener('release',()=>{lock=null;if(mode==='night')el.textContent='画面ロック防止が切れました。画面をタップすると戻ります。'})}catch(e){lock=null;el.textContent='画面ロック防止が使えませんでした。設定 → 画面表示と明るさ → 自動ロックを「なし」にしてください（朝に戻すのを忘れずに）。'}}
+function setMode(m){mode=m;ov.hidden=!m;ov.className=m||'';$('oN').hidden=m!=='night';$('oR').hidden=m!=='ring';$('oM').hidden=m!=='morn';ov.style.background='';ov.style.color='';document.body.style.overflow=m?'hidden':'';$('tc').setAttribute('content',{night:'#000000',ring:'#ffffff',morn:'#f6f1ea'}[m]||'#0a0b10')}
+function showUI(){const n=$('oN');n.classList.remove('off');clearTimeout(hideT);hideT=setTimeout(()=>n.classList.add('off'),10000)}
+async function wl(){const el=$('nLock');try{if(!navigator.wakeLock)throw 0;lock=await navigator.wakeLock.request('screen');el.textContent='画面ロック防止 オン';lock.addEventListener('release',()=>{lock=null;if(mode==='night')el.textContent='画面ロック防止が切れました。タップすると戻ります'})}catch(e){lock=null;el.textContent='画面ロック防止が使えません。設定 → 画面表示と明るさ → 自動ロックを「なし」にしてください'}}
 function relLock(){try{if(lock)lock.release()}catch(e){}lock=null}
-function arm(resume){audioPrep();play(S.sil,true).catch(()=>{});if(!resume||!st.armed){st.armed={b:Date.now(),at:plan().w}}save(true);$('rec').hidden=true;setMode('night');wl();clearInterval(tick);tick=setInterval(step,1000);step();renderDiary()}
+function arm(resume){audioPrep();play(sil(),true).catch(()=>{});sounds(st.s.snd);if(!resume||!st.armed)st.armed={b:Date.now(),at:plan().w};save();$('rec').hidden=true;setMode('night');showUI();wl();clearInterval(tick);tick=setInterval(step,1000);step();renderLog()}
 function step(){const a=st.armed;if(!a||mode!=='night')return;const now=Date.now();if(now>=a.at){ring();return}
   const lm=st.s.light*MIN;let k=lm&&now>a.at-lm?(now-(a.at-lm))/lm:0;k*=k;
-  ov.style.background=`rgb(${Math.round(255*k)},${Math.round(226*k)},${Math.round(196*k)})`;ov.style.color=k>.45?'#3a2a1e':'';
-  $('nClk').textContent=hm(now);$('nLeft').textContent=`アラーム ${hm(a.at)} まで ${dur(a.at-now)}`}
-function ring(){if(ringing)return;ringing=true;clearInterval(tick);setMode('ring');$('rClk').textContent=hm(Date.now());
-  au.onended=()=>{if(ringing)play(sounds().loud,true).catch(beepFallback)};play(sounds().ramp,false).catch(beepFallback);
-  tick=setInterval(()=>{$('rClk').textContent=hm(Date.now())},1000);setTimeout(()=>$('hold').focus(),50)}
-function wakeUp(){const a=st.armed;stopSound();ringing=false;clearInterval(tick);relLock();$('rec').hidden=true;if(!a){setMode(null);return}
-  const w=Date.now();st.armed=null;let txt='20分未満だったので記録していません';
-  if(w-a.b>=20*MIN){upsert({k:nkey(a.b),b:a.b,w});txt=`睡眠 約${dur(w-a.b-st.s.lat*MIN)}（${hm(a.b)} → ${hm(w)}）`}
-  save(true);$('mSum').textContent=txt;setMode('morn');renderHero();renderDiary()}
-function cancelNight(){stopSound();ringing=false;clearInterval(tick);relLock();st.armed=null;save(true);$('rec').hidden=true;setMode(null);renderHero();renderDiary()}
-function twoTap(btn,label,fn){btn.addEventListener('click',e=>{e.stopPropagation();if(btn.dataset.sure){delete btn.dataset.sure;btn.textContent=label;fn();return}btn.dataset.sure='1';btn.textContent='本当に？もう一度押す';setTimeout(()=>{delete btn.dataset.sure;btn.textContent=label},3000)})}
+  ov.style.background=`rgb(${Math.round(255*k)},${Math.round(220*k)},${Math.round(188*k)})`;ov.style.color=k>.4?'#3a2a1e':'';
+  $('nClk').textContent=hm(now);$('nLeft').textContent=`${hm(a.at)} にアラーム ・ あと ${dur(a.at-now)}`}
+function ring(){if(ringing)return;ringing=true;clearInterval(tick);clearTimeout(hideT);setMode('ring');const S=sounds(st.s.snd);
+  au.onended=()=>{if(ringing)play(S.loop,true).catch(beepFallback)};play(S.ramp,false).catch(beepFallback);
+  const u=()=>{$('rClk').textContent=hm(Date.now())};u();tick=setInterval(u,1000);setTimeout(()=>$('hold').focus(),50)}
+function wakeUp(){const a=st.armed;stopSound();ringing=false;clearInterval(tick);clearTimeout(hideT);relLock();$('rec').hidden=true;if(!a){setMode(null);return}
+  const w=Date.now();st.armed=null;
+  if(w-a.b>=20*MIN){upsert({k:nkey(a.b),b:a.b,w});$('mDur').textContent=dur(w-a.b-st.s.lat*MIN);$('mSub').textContent=`${hm(a.b)} → ${hm(w)} の睡眠（目安）\nカーテンを開けて、光を浴びましょう。`}
+  else{$('mDur').textContent='—';$('mSub').textContent='20分未満だったので記録していません。'}
+  $('mSub').style.whiteSpace='pre-line';save();setMode('morn');renderTonight();renderLog()}
+function cancelNight(){stopSound();ringing=false;clearInterval(tick);clearTimeout(hideT);relLock();st.armed=null;save();$('rec').hidden=true;setMode(null);renderTonight();renderLog()}
+function twoTap(btn,label,fn){btn.addEventListener('click',e=>{e.stopPropagation();showUI();if(btn.dataset.sure){delete btn.dataset.sure;btn.textContent=label;fn();return}btn.dataset.sure='1';btn.textContent='もう一度押すと'+label.replace('もう','');setTimeout(()=>{delete btn.dataset.sure;btn.textContent=label},3000)})}
 twoTap($('bUp'),'もう起きた',wakeUp);twoTap($('bCan'),'取り消す',cancelNight);
-ov.addEventListener('click',()=>{if(mode==='night'&&!lock)wl()});
-$('mClose').addEventListener('click',()=>{setMode(null);document.querySelector('h2').scrollIntoView()});
-$('go').addEventListener('click',()=>arm(false));
-$('test').addEventListener('click',()=>{audioPrep();const m=$('testMsg');play(S.loud,false).then(()=>{m.textContent='聞こえましたか？ 小さければ音量ボタンで上げてください（この音はメディア音量で鳴ります）。';setTimeout(()=>{if(!mode)au.pause()},3000)}).catch(()=>{m.textContent='音を鳴らせませんでした。もう一度押してみてください。'})});
+ov.addEventListener('click',()=>{if(mode!=='night')return;showUI();if(!lock)wl()});
+$('mClose').onclick=()=>{setMode(null);show('log')};
+$('go').onclick=()=>arm(false);
 
 const hb=$('hold');let hr=null,h0=0;
 function hs(e){if(e)e.preventDefault();if(hr)return;h0=performance.now();const f=()=>{const p=Math.min(1,(performance.now()-h0)/1500);hb.style.setProperty('--p',p);if(p>=1){he();wakeUp()}else hr=requestAnimationFrame(f)};hr=requestAnimationFrame(f)}
@@ -319,20 +367,26 @@ function checkArmed(){const a=st.armed,box=$('rec');if(!a||mode){box.hidden=true
   if(Date.now()<a.at){$('recT').textContent=`おやすみ中にページが開き直されて、${hm(a.at)} のアラームが止まっています。`;setRec('アラームを再開',()=>arm(true),'取り消す',cancelNight)}
   else{$('recT').textContent=`${hm(a.at)} のアラームの途中でページが開き直されました。`;setRec('いま起きたことにして記録',wakeUp,'記録しない',cancelNight)}}
 
-$('dy').addEventListener('click',e=>{const b=e.target.closest('.dx');if(!b)return;if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='消す';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='×'}},3000);return}st.n=st.n.filter(r=>r.k!==b.dataset.k);save(true);renderDiary()});
+$('dy').addEventListener('click',e=>{const b=e.target.closest('.dr');if(!b)return;sel=b.dataset.k;const r=st.n.find(x=>x.k===sel),p=plan();
+  $('md').value=sel;$('mb').value=hhmm(r?r.b:p.bed);$('mw').value=hhmm(r?r.w:p.w);$('mDel').hidden=!r;
+  $('mMsg').textContent=r?'時刻を直して「保存」を押してください。':'この夜の時刻を入れて「保存」を押してください。';renderLog();$('mf').scrollIntoView({behavior:'smooth',block:'center'})});
+$('md').addEventListener('change',e=>{sel=e.target.value;$('mDel').hidden=!st.n.some(x=>x.k===sel);renderLog()});
+$('mDel').addEventListener('click',()=>{const b=$('mDel');if(!b.dataset.sure){b.dataset.sure='1';b.textContent='もう一度押すと消えます';setTimeout(()=>{delete b.dataset.sure;b.textContent='この夜を消す'},3000);return}
+  delete b.dataset.sure;b.textContent='この夜を消す';const k=$('md').value;st.n=st.n.filter(r=>r.k!==k);save();b.hidden=true;sel=null;renderLog();$('mMsg').textContent='消しました。'});
 $('md').value=nkey(Date.now()-12*HR);
 $('mf').addEventListener('submit',e=>{e.preventDefault();const k=$('md').value,bt=$('mb').value,wt=$('mw').value,msg=$('mMsg');
   if(!/^\d{4}-\d\d-\d\d$/.test(k)||!bt||!wt){msg.textContent='日付と時刻を入れてください。';return}
   const b=at(k,bt,+bt.slice(0,2)<12?1:0),w=at(k,wt,1);
   if(w<=b){msg.textContent='起きた時刻が、布団に入った時刻より前になっています。';return}
   if(w-b>16*HR){msg.textContent='16時間を超える記録は入れられません。';return}
-  upsert({k,b,w});save(true);renderDiary();msg.textContent=`${+k.slice(5,7)}/${+k.slice(8)} の夜を保存しました。`});
+  upsert({k,b,w});sel=k;save();$('mDel').hidden=false;renderLog();msg.textContent=`${+k.slice(5,7)}/${+k.slice(8)} の夜を保存しました。`});
 
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(mode==='night'){wl();step()}renderHero()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(mode==='night'){wl();step()}if(!mode)renderTonight()});
 try{const l=localStorage.getItem(LS);if(l)st=norm(JSON.parse(l))}catch(e){}
-fillCtl();renderHero();renderDiary();checkArmed();
 try{localStorage.setItem(LS+'-t','1');localStorage.removeItem(LS+'-t');store('local')}catch(e){store('none')}
-setInterval(()=>{if(!mode)renderHero();if(st.armed)renderDiary()},30000);
+fillCtl();renderTonight();renderLog();checkArmed();
+const h0v=location.hash.slice(1);if(h0v==='log'||h0v==='tips')show(h0v);
+setInterval(()=>{if(!mode)renderTonight();if(st.armed)renderLog()},30000);
 }
 </script>
 </body>
